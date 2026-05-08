@@ -9,13 +9,13 @@
 <body class="bg-white px-5 py-8 max-w-xl mx-auto">
   <div class="text-center mb-6">
     <h1 class="text-2xl font-bold mb-1">AI经营范围合规助手</h1>
-    <p class="text-gray-500 text-sm">大白话转工商规范术语，自动提醒许可风险</p>
+    <p class="text-gray-500 text-sm">大白话转工商标准用语，可直接复制填报</p>
   </div>
 
   <textarea 
     id="userInput" 
     class="w-full h-28 p-3 border rounded-lg mb-3"
-    placeholder="例如：电商运营、自媒体、软件开发、健康管理">
+    placeholder="请输入你的业务：例如 自媒体运营、电商带货、软件开发、AI服务、健康管理、食品销售">
   </textarea>
 
   <button 
@@ -26,13 +26,14 @@
   </button>
 
   <div id="resultSection" class="hidden">
-    <div id="resultText" class="border rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap"></div>
+    <p class="text-xs text-gray-500 mb-2">✅ 可直接复制到工商系统填报</p>
+    <div id="resultText" class="border rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap bg-gray-50"></div>
     <button onclick="copyResult()" class="w-full bg-gray-800 text-white py-2 rounded-lg mt-3">
       一键复制
     </button>
   </div>
 
-  <p class="text-xs text-gray-400 text-center mt-6">仅供工商注册参考，以官方审核为准</p>
+  <p class="text-xs text-gray-400 text-center mt-6">仅供工商注册参考，具体以当地审核为准</p>
 
   <script>
     async function generate() {
@@ -46,17 +47,14 @@
       try {
         let res = await fetch("/api/generate", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ content: input })
         });
         let data = await res.json();
         
         if (data.result) {
-          let dom = document.getElementById("resultSection");
           document.getElementById("resultText").innerText = data.result;
-          dom.classList.remove("hidden");
+          document.getElementById("resultSection").classList.remove("hidden");
         } else {
           alert("生成失败，请稍后重试");
         }
@@ -72,7 +70,7 @@
     function copyResult() {
       let text = document.getElementById("resultText").innerText;
       navigator.clipboard.writeText(text);
-      alert("已复制，可直接粘贴用于工商注册");
+      alert("已复制！可直接粘贴到工商注册系统");
     }
   </script>
 </body>
