@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI经营范围合规助手</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white px-5 py-8 max-w-xl mx-auto">
+  <div class="text-center mb-6">
+    <h1 class="text-2xl font-bold mb-1">AI经营范围合规助手</h1>
+    <p class="text-gray-500 text-sm">大白话转工商规范术语，自动提醒许可风险</p>
+  </div>
+
+  <textarea 
+    id="userInput" 
+    class="w-full h-28 p-3 border rounded-lg mb-3"
+    placeholder="例如：AI医疗、自媒体运营、软件开发、电商直播、健康管理、食品销售">
+  </textarea>
+
+  <button 
+    onclick="generate()" 
+    class="w-full bg-black text-white py-3 rounded-lg font-bold mb-4">
+    一键生成合规经营范围
+  </button>
+
+  <div id="resultSection" class="hidden">
+    <div class="border rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap"></div>
+    <button onclick="copyResult()" class="w-full bg-gray-800 text-white py-2 rounded-lg mt-3">
+      一键复制
+    </button>
+  </div>
+
+  <p class="text-xs text-gray-400 text-center mt-6">仅供工商注册参考，以官方审核为准</p>
+
+  <script>
+    async function generate() {
+      let input = document.getElementById("userInput").value.trim();
+      if (!input) return alert("请输入你的业务方向");
+      
+      let btn = document.querySelector("button");
+      btn.disabled = true;
+      btn.innerText = "生成中...";
+      
+      try {
+        let res = await fetch("/api/generate", {
+          method: "POST",
+          body: JSON.stringify({ content: input })
+        });
+        let data = await res.json();
+        let dom = document.getElementById("resultSection");
+        dom.querySelector("div").innerText = data.result;
+        dom.classList.remove("hidden");
+      } catch (e) {
+        alert("生成失败，请稍后重试");
+      }
+      
+      btn.disabled = false;
+      btn.innerText = "一键生成合规经营范围";
+    }
+
+    function copyResult() {
+      let text = document.querySelector("#resultSection div").innerText;
+      navigator.clipboard.writeText(text);
+      alert("已复制，可直接粘贴用于工商注册");
+    }
+  </script>
+</body>
+</html>
