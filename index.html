@@ -15,17 +15,18 @@
   <textarea 
     id="userInput" 
     class="w-full h-28 p-3 border rounded-lg mb-3"
-    placeholder="例如：AI医疗、自媒体运营、软件开发、电商直播、健康管理、食品销售">
+    placeholder="例如：电商运营、自媒体、软件开发、健康管理">
   </textarea>
 
   <button 
+    id="generateBtn"
     onclick="generate()" 
     class="w-full bg-black text-white py-3 rounded-lg font-bold mb-4">
     一键生成合规经营范围
   </button>
 
   <div id="resultSection" class="hidden">
-    <div class="border rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap"></div>
+    <div id="resultText" class="border rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap"></div>
     <button onclick="copyResult()" class="w-full bg-gray-800 text-white py-2 rounded-lg mt-3">
       一键复制
     </button>
@@ -38,21 +39,30 @@
       let input = document.getElementById("userInput").value.trim();
       if (!input) return alert("请输入你的业务方向");
       
-      let btn = document.querySelector("button");
+      let btn = document.getElementById("generateBtn");
       btn.disabled = true;
       btn.innerText = "生成中...";
       
       try {
         let res = await fetch("/api/generate", {
           method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
           body: JSON.stringify({ content: input })
         });
         let data = await res.json();
-        let dom = document.getElementById("resultSection");
-        dom.querySelector("div").innerText = data.result;
-        dom.classList.remove("hidden");
+        
+        if (data.result) {
+          let dom = document.getElementById("resultSection");
+          document.getElementById("resultText").innerText = data.result;
+          dom.classList.remove("hidden");
+        } else {
+          alert("生成失败，请稍后重试");
+        }
       } catch (e) {
         alert("生成失败，请稍后重试");
+        console.error(e);
       }
       
       btn.disabled = false;
@@ -60,7 +70,7 @@
     }
 
     function copyResult() {
-      let text = document.querySelector("#resultSection div").innerText;
+      let text = document.getElementById("resultText").innerText;
       navigator.clipboard.writeText(text);
       alert("已复制，可直接粘贴用于工商注册");
     }

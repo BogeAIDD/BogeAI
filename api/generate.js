@@ -5,12 +5,10 @@ export default async function handler(req, res) {
 
   try {
     const { content } = req.body;
-    if (!content) {
-      return res.status(400).json({ result: "请输入你的业务方向" });
-    }
+    if (!content) return res.status(400).json({ result: "请输入业务" });
 
     const prompt = `
-你是专业工商注册合规顾问，把用户大白话业务，翻译成国家工商规范经营范围。
+你是专业的工商注册合规顾问，把用户大白话业务，翻译成国家工商规范经营范围。
 固定格式输出，不要多余废话：
 
 【推荐经营范围】
@@ -25,7 +23,7 @@ export default async function handler(req, res) {
 用户业务描述：${content}
     `.trim();
 
-    const resp = await fetch("https://api.moonshot.cn/v1/chat/completions", {
+    const response = await fetch("https://api.moonshot.cn/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${process.env.KIMI_API_KEY}`,
@@ -38,11 +36,12 @@ export default async function handler(req, res) {
       })
     });
 
-    const data = await resp.json();
+    const data = await response.json();
     const result = data.choices?.[0]?.message?.content || "生成失败";
     res.status(200).json({ result });
 
   } catch (error) {
+    console.error(error);
     res.status(500).json({ result: "服务异常，请稍后再试" });
   }
 }
